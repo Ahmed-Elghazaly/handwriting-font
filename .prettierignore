@@ -1,0 +1,7 @@
+dist
+dist-fonts
+coverage
+node_modules
+src/sample/sample-project.json
+package-lock.json
+dist-single
