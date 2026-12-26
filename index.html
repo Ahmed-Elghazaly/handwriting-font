@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scrawl: handwriting to font</title>
+    <meta
+      name="claude:search"
+      content="Scrawl is a handwriting-to-font maker. You draw each letter, number and punctuation mark on a lined drawing pad with a finger, pen or mouse, watch a live preview of text set in your own handwriting, and download an installable OpenType (.otf) font. It looks like a clean stationery app: white paper, royal-blue ink and a highlighter accent, with a step-by-step view of how strokes become font outlines. Similar to Calligraphr or a font editor for handwriting."
+    />
+    <meta
+      name="description"
+      content="Draw your letters, preview text in your handwriting, and download a real installable font."
+    />
+    <meta name="theme-color" content="#2a45d4" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a45d4'/%3E%3Cpath d='M9 22c3-9 6-13 8-12s-3 8 0 9 4-6 6-5' fill='none' stroke='%23ffe24a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Inter:wght@400;500;600;700&display=swap"
+    />
+    <script type="module" crossorigin src="./assets/index-BWe_TQBC.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-Dl_DZoUm.js">
+    <link rel="modulepreload" crossorigin href="./assets/vendor-7Nr2Ym5-.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-7svsWcWa.css">
+  </head>
+  <body>
+    <a class="skip" href="#pad">Skip to the drawing pad</a>
+
+    <header class="band">
+      <div class="wrap band-top">
+        <div class="brand">
+          <span class="logo display">Scrawl</span>
+          <span class="brand-sub">handwriting to font</span>
+        </div>
+        <div class="band-actions">
+          <div class="progress" aria-live="polite">
+            <span id="progress-text">0 of 82 drawn</span>
+            <span class="bar" aria-hidden="true"><i id="progress-bar"></i></span>
+          </div>
+          <a class="btn btn-light" href="#export">Download font</a>
+        </div>
+      </div>
+      <div class="wrap hero">
+        <h1 class="display" id="hero-title">Your handwriting, as a real font.</h1>
+        <p>
+          Draw each character on the pad. Scrawl turns your pen strokes into smooth outlines and builds an OpenType font
+          you can install on your computer or use on the web.
+        </p>
+      </div>
+    </header>
+
+    <div class="sample-note" id="sample-note" hidden>
+      <div class="wrap sample-in">
+        <p>
+          This is a sample hand, so you can see the whole thing working. Draw over any letter, or start your own font
+          from a blank page.
+        </p>
+        <button class="btn btn-ink" id="start-fresh" type="button">Start my own font</button>
+      </div>
+    </div>
+
+    <main class="wrap studio">
+      <section class="pad-col" aria-labelledby="pad-heading">
+        <div class="pad-head">
+          <h2 class="visually-hidden" id="pad-heading">Drawing pad</h2>
+          <div class="current">
+            <span class="current-char" id="current-char" aria-hidden="true">A</span>
+            <span>
+              <strong id="current-name">Capital A</strong>
+              <span class="muted" id="current-meta">Empty</span>
+            </span>
+          </div>
+          <div class="nav">
+            <button class="icon-btn" id="prev" type="button" aria-label="Previous character" title="Previous (←)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <button class="icon-btn" id="next" type="button" aria-label="Next character" title="Next (→)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="pad-frame">
+          <canvas id="pad" role="img" aria-label="Drawing pad" tabindex="0"></canvas>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Drawing tools">
+          <button class="btn btn-quiet" id="undo" type="button" title="Undo (Ctrl+Z)">Undo</button>
+          <button class="btn btn-quiet" id="redo" type="button" title="Redo (Ctrl+Shift+Z)">Redo</button>
+          <button class="btn btn-quiet" id="clear" type="button" title="Clear (Delete)">Clear</button>
+          <button class="btn btn-primary" id="next-empty" type="button">Next empty</button>
+        </div>
+        <p class="hint">
+          Sit letters on the baseline. Capitals reach the cap-height line, and lowercase bodies stop at the dashed
+          x-height. On a keyboard, type any character to jump to it.
+        </p>
+      </section>
+
+      <section class="side">
+        <div class="card" aria-labelledby="preview-heading">
+          <div class="card-head">
+            <h2 id="preview-heading">Live preview</h2>
+            <label class="inline-range">
+              <span>Size</span>
+              <input id="preview-size" type="range" min="24" max="110" step="1" value="54" />
+            </label>
+          </div>
+          <textarea id="preview-text" class="preview-text hand" spellcheck="false" rows="4" aria-label="Preview text">
+Dear diary, the quick brown fox jumps over the lazy dog. 12 tiny planets!</textarea>
+          <div class="preview-foot">
+            <div class="chips" id="preview-presets" aria-label="Preview text presets"></div>
+            <p class="missing" id="missing" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="card" aria-labelledby="style-heading">
+          <div class="card-head">
+            <h2 id="style-heading">Pen and spacing</h2>
+            <button class="btn btn-quiet btn-small" id="reset-style" type="button">Reset</button>
+          </div>
+          <div class="controls" id="style-controls"></div>
+          <label class="switch">
+            <input id="case-fallback" type="checkbox" />
+            <span>Fill missing letters from the other case</span>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <section class="wrap alphabet" aria-labelledby="alphabet-heading">
+      <div class="section-head">
+        <h2 id="alphabet-heading">Your alphabet</h2>
+        <p class="muted">Tap a character to draw it. Faded tiles borrow the other case.</p>
+      </div>
+      <div id="glyph-grid"></div>
+    </section>
+
+    <section class="wrap inspector" aria-labelledby="inspector-heading">
+      <div class="section-head">
+        <h2 id="inspector-heading">How your <span id="inspector-char">A</span> becomes a font glyph</h2>
+        <p class="muted">Every step runs in your browser, live, on the letter you are drawing.</p>
+      </div>
+      <ol class="stages" id="stages"></ol>
+    </section>
+
+    <section class="export-band" id="export" aria-labelledby="export-heading">
+      <div class="wrap export">
+        <div class="export-copy">
+          <h2 id="export-heading">Download your font</h2>
+          <p>
+            You get a standard OpenType file (.otf). It installs on macOS, Windows and Linux, and works in Word, Pages,
+            Figma, Canva and on the web.
+          </p>
+          <p class="export-status" id="export-status"></p>
+        </div>
+        <div class="export-form" id="export-form">
+          <label class="field">
+            <span>Font name</span>
+            <input id="font-name" name="font-name" type="text" maxlength="31" autocomplete="off" />
+          </label>
+          <label class="field">
+            <span>Designer (optional)</span>
+            <input id="font-designer" name="font-designer" type="text" maxlength="64" autocomplete="off" />
+          </label>
+          <div class="export-actions">
+            <button class="btn btn-accent" id="download-otf" type="button">Download .otf</button>
+            <button class="btn btn-light" id="copy-css" type="button">Copy CSS for the web</button>
+          </div>
+          <div class="export-actions secondary">
+            <button class="btn btn-ghost-light" id="save-project" type="button">Save project file</button>
+            <label class="btn btn-ghost-light file-btn">
+              Open project file
+              <input id="open-project" type="file" accept=".json,application/json" />
+            </label>
+          </div>
+          <details class="install">
+            <summary>How to install the font</summary>
+            <ul>
+              <li><strong>macOS:</strong> double-click the file, then choose Install Font.</li>
+              <li><strong>Windows:</strong> right-click the file and choose Install.</li>
+              <li><strong>Linux:</strong> copy it to ~/.local/share/fonts and run fc-cache -f.</li>
+              <li><strong>Web:</strong> paste the copied CSS into your stylesheet.</li>
+            </ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <footer class="wrap footer">
+      <p>Scrawl runs entirely in your browser. Your drawings are saved on this device only, and nothing is uploaded.</p>
+      <p class="muted">
+        The sample hand is derived from the Hershey Fonts, originally created by Dr. A. V. Hershey at the U.S. National
+        Bureau of Standards, in the data format originally created by James Hurt, Cognition, Inc.
+      </p>
+    </footer>
+
+    <dialog class="dialog" id="fresh-dialog" aria-labelledby="fresh-title">
+      <div class="dialog-body">
+        <h2 id="fresh-title">Start your own font?</h2>
+        <p>This clears the sample letters so every character in your font is in your own hand.</p>
+        <div class="dialog-actions">
+          <button class="btn btn-quiet" value="keep" type="button" data-close>Keep the sample</button>
+          <button class="btn btn-primary" value="fresh" type="button" data-close>Start fresh</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="dialog" id="css-dialog" aria-labelledby="css-title">
+      <div class="dialog-body">
+        <h2 id="css-title">CSS for the web</h2>
+        <p>Copying was blocked here, so select the text below and copy it yourself.</p>
+        <textarea id="css-output" class="code" readonly rows="8" aria-label="Font CSS"></textarea>
+        <div class="dialog-actions">
+          <button class="btn btn-primary" value="close" type="button" data-close>Done</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  </body>
+</html>
